@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Algorithm Explorer | Coin Change</title>
+<style>
+:root{--bg:#f5f7fb;--panel:#fff;--ink:#172033;--muted:#65718a;--line:#e3e8f1;--primary:#5b5ce2;--primary2:#7778f5;--soft:#eeeeff;--good:#087e5b;--bad:#b42318}
+*{box-sizing:border-box}
+body{
+ margin:0;color:var(--ink);font-family:Inter,Segoe UI,Arial,sans-serif;line-height:1.6;
+ background-color:#090d22;
+ background-image:
+   radial-gradient(ellipse at 12% 8%,rgba(100,91,255,.30),transparent 34%),
+   radial-gradient(ellipse at 88% 22%,rgba(0,207,200,.17),transparent 30%),
+   radial-gradient(ellipse at 55% 92%,rgba(180,75,255,.16),transparent 38%),
+   linear-gradient(135deg,#0a1028 0%,#111735 48%,#0b1229 100%);
+ background-attachment:fixed;
+}
+body:before{
+ content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;opacity:.17;
+ background-image:linear-gradient(rgba(255,255,255,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.12) 1px,transparent 1px);
+ background-size:42px 42px;
+ mask-image:linear-gradient(to bottom,black,transparent 85%);
+}
+header{
+ position:relative;overflow:hidden;
+ background:linear-gradient(115deg,rgba(18,24,64,.94),rgba(69,70,168,.82),rgba(25,135,160,.65));
+ color:white;padding:52px 20px 65px;border-bottom:1px solid rgba(255,255,255,.16)
+}
+header:after{
+ content:"";position:absolute;width:360px;height:360px;border:1px solid rgba(255,255,255,.18);
+ border-radius:50%;right:7%;top:-210px;box-shadow:0 0 0 35px rgba(255,255,255,.035),0 0 0 75px rgba(255,255,255,.025);
+}
+.hero{max-width:1080px;margin:auto}.eyebrow{text-transform:uppercase;letter-spacing:2px;font-size:12px;font-weight:700;color:#c9caff}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.12;margin:10px 0}.hero p{max-width:720px;color:#e2e4ff;margin:12px 0 0}
+main{max-width:1080px;margin:-25px auto 60px;padding:0 18px}.panel{
+ background:rgba(255,255,255,.96);backdrop-filter:blur(12px);
+ border:1px solid rgba(255,255,255,.72);border-radius:20px;padding:25px;margin-bottom:20px;
+ box-shadow:0 18px 50px rgba(0,0,0,.22),0 2px 8px rgba(80,90,180,.08);
+}
+h2{font-size:21px;margin:0 0 8px}.muted{color:var(--muted);margin-top:0}.intro-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}.mini{background:#f7f8ff;border:1px solid #e9eaff;border-radius:13px;padding:15px}.mini strong{display:block;margin-bottom:4px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.field label{display:block;font-weight:700;font-size:14px;margin-bottom:7px}.field input{width:100%;padding:13px 14px;border:1px solid #ccd3e2;border-radius:10px;font-size:16px;outline:none}.field input:focus{border-color:var(--primary);box-shadow:0 0 0 3px #5b5ce21a}.hint{font-size:12px;color:var(--muted);margin-top:5px}
+button{border:0;border-radius:10px;padding:12px 18px;background:var(--primary);color:white;font-weight:700;font-size:14px;cursor:pointer}button:hover{background:#4546c8}.secondary{background:#eef0f7;color:#30384e}.secondary:hover{background:#e0e4ef}.actions{display:flex;gap:10px;align-items:center;margin-top:18px;flex-wrap:wrap}
+.message{margin-top:14px;padding:11px 13px;border-radius:10px;display:none}.message.error{display:block;background:#fff0ef;color:var(--bad)}.message.success{display:block;background:#eaf8f2;color:var(--good)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.tab{background:#f0f1f8;color:#38415a;border:1px solid #e1e5ef}.tab.active{background:var(--primary);color:white;border-color:var(--primary)}
+.result-top{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:15px 0}.stat{background:#f7f8fc;border:1px solid var(--line);border-radius:12px;padding:13px}.stat span{display:block;color:var(--muted);font-size:12px}.stat strong{font-size:19px}
+.result{background:#f2fbf7;border:1px solid #d6f0e5;border-radius:12px;padding:16px;margin:14px 0}.coins{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.coin{background:white;border:1px solid #bfe4d5;color:#086348;border-radius:9px;padding:6px 11px;font-weight:700}
+.explain{padding-left:20px}.complexity{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.tag{background:var(--soft);color:#4546a8;border-radius:20px;padding:5px 11px;font-size:13px;font-weight:700}
+.note{font-size:13px;color:var(--muted);margin-top:12px}.hidden{display:none}footer{text-align:center;color:#c5cbe7;font-size:13px;padding:10px 20px 35px}
+@media(max-width:700px){.intro-grid,.form-grid{grid-template-columns:1fr}.result-top{grid-template-columns:1fr 1fr}.panel{padding:19px}}
+</style>
+</head>
+<body>
+<header><div class="hero"><div class="eyebrow">Data Structures & Algorithms • Interactive project</div><h1>Algorithm Explorer</h1><p>One problem. Four algorithmic approaches. Explore how different techniques solve the classic Coin Change problem and compare their results and efficiency.</p></div></header>
+<main>
+<section class="panel">
+<h2>1. Understand the problem</h2>
+<p class="muted">The Coin Change problem asks: given a set of coin denominations and a target amount, what is the minimum number of coins needed to make that amount?</p>
+<div class="intro-grid">
+<div class="mini"><strong>Real-world importance</strong>Cash counters, vending machines and payment systems need to return an amount using available denominations.</div>
+<div class="mini"><strong>What we compute</strong>The minimum number of coins and one valid combination that adds up to the target.</div>
+<div class="mini"><strong>Our comparison</strong>Brute Force, Greedy, Dynamic Programming and Backtracking solve the same input in different ways.</div>
+</div>
+</section>
+<section class="panel">
+<h2>2. Enter your data</h2>
+<p class="muted">Enter positive whole-number denominations separated by commas. The program treats each denomination as unlimited supply.</p>
+<div class="form-grid">
+<div class="field"><label for="coins">Coin denominations</label><input id="coins" value="1, 5, 10, 25" placeholder="Example: 1, 5, 10, 25"><div class="hint">Example: 1, 5, 10, 25</div></div>
+<div class="field"><label for="target">Target amount</label><input id="target" type="number" min="0" max="100" value="30" placeholder="Enter target amount"><div class="hint">For this demo, use an amount from 0 to 100.</div></div>
+</div>
+<div class="actions"><button id="solveBtn">Solve with all 4 algorithms</button><button class="secondary" id="resetBtn">Reset example</button></div>
+<div id="message" class="message" role="status"></div>
+</section>
+<section class="panel" id="resultsPanel">
+<h2>3. Compare the algorithms</h2>
+<p class="muted">Choose an approach to see its explanation, complexity and result for your input.</p>
+<div class="tabs" role="tablist">
+<button class="tab active" data-tab="brute">Brute Force</button>
+<button class="tab" data-tab="greedy">Greedy</button>
+<button class="tab" data-tab="dp">Dynamic Programming</button>
+<button class="tab" data-tab="backtracking">Backtracking</button>
+</div>
+<div id="algorithmContent"><p>Enter valid data and select <b>Solve with all 4 algorithms</b>.</p></div>
+</section>
+</main>
+<footer>Algorithm Explorer • Educational demonstration • Coin Change (minimum coins)</footer>
+<script>
+const $ = id => document.getElementById(id);
+let current = null;
+let active = "brute";
+
+function parseInput(){
+  const raw = $("coins").value.trim();
+  const targetText = $("target").value.trim();
+  if(!raw) throw new Error("Please enter at least one coin denomination.");
+  const parts = raw.split(",");
+  const coins = parts.map(x => {
+    if(!/^\s*\d+\s*$/.test(x)) throw new Error("Use only whole numbers separated by commas.");
+    return Number(x.trim());
+  });
+  if(coins.some(x => !Number.isSafeInteger(x) || x <= 0)) throw new Error("Every coin denomination must be a positive integer.");
+  if(new Set(coins).size !== coins.length) throw new Error("Please do not repeat coin denominations.");
+  if(coins.length > 8) throw new Error("Please enter no more than 8 different denominations.");
+  if(!/^\d+$/.test(targetText)) throw new Error("Target amount must be a whole number (0 or greater).");
+  const target = Number(targetText);
+  if(target > 100) throw new Error("For this demonstration, target amount cannot be greater than 100.");
+  return {coins:[...coins].sort((a,b)=>b-a), target};
+}
+function bruteForce(coins, amount){
+  let best = null, calls = 0;
+  function search(index, remaining, chosen){
+    calls++;
+    if(remaining === 0){ if(best===null || chosen.length<best.length) best=[...chosen]; return; }
+    if(index===coins.length) return;
+    const coin=coins[index], max=Math.floor(remaining/coin);
+    for(let count=max; count>=0; count--){
+      if(best && chosen.length+count>=best.length) continue;
+      const next=chosen.concat(Array(count).fill(coin));
+      search(index+1, remaining-count*coin, next);
+    }
+  }
+  search(0,amount,[]);
+  return {solution:best,calls};
+}
+function greedy(coins, amount){
+  let remaining=amount, solution=[], steps=0;
+  for(const coin of coins){
+    const count=Math.floor(remaining/coin);
+    if(count>0){solution.push(...Array(count).fill(coin));remaining-=count*coin;}
+    steps++;
+  }
+  return {solution:remaining===0?solution:null,steps};
+}
+function dynamicProgramming(coins, amount){
+  const dp=Array(amount+1).fill(Infinity), prev=Array(amount+1).fill(-1);
+  dp[0]=0;
+  for(let value=1;value<=amount;value++){
+    for(const coin of coins){
+      if(coin<=value && dp[value-coin]+1<dp[value]){
+        dp[value]=dp[value-coin]+1; prev[value]=coin;
+      }
+    }
+  }
+  if(!Number.isFinite(dp[amount])) return {solution:null,states:(amount+1)*coins.length};
+  const solution=[]; let value=amount;
+  while(value>0){const coin=prev[value];solution.push(coin);value-=coin;}
+  return {solution,states:(amount+1)*coins.length};
+}
+function backtracking(coins, amount){
+  let best=null, calls=0;
+  function dfs(index, remaining, chosen){
+    calls++;
+    if(remaining===0){if(best===null || chosen.length<best.length) best=[...chosen];return;}
+    if(index===coins.length || (best && chosen.length>=best.length)) return;
+    const coin=coins[index], max=Math.floor(remaining/coin);
+    for(let count=max;count>=0;count--){
+      if(best && chosen.length+count>=best.length) continue;
+      dfs(index+1,remaining-count*coin,chosen.concat(Array(count).fill(coin)));
+    }
+  }
+  dfs(0,amount,[]);
+  return {solution:best,calls};
+}
+const info = {
+ brute:{name:"Brute Force",method:"Tries different possible counts of each coin denomination. It checks the combinations and keeps the one with the fewest coins.",steps:["Start with the largest denomination.","Try taking it 0 times, 1 time, 2 times, and so on up to the amount allows.","Move to the next denomination for the remaining amount.","When the remaining amount becomes 0, compare the number of coins with the best answer found so far."],time:"Exponential in the number of denominations in the worst case",space:"O(n + k)",extra:"This explores combinations directly. It is useful for understanding the problem, but can become slow as the input grows."},
+ greedy:{name:"Greedy",method:"At each step, chooses as many as possible of the largest coin, then continues with smaller coins.",steps:["Sort denominations from largest to smallest.","Choose the largest coin that does not exceed the remaining amount.","Repeat that coin as many times as possible.","Continue with smaller coins until the amount is 0 or no coin can be used."],time:"O(k log k + k)",space:"O(n)",extra:"Greedy is fast, but it does not always give the minimum number of coins. Its correctness depends on the coin system."},
+ dp:{name:"Dynamic Programming",method:"Builds the best answer for every amount from 0 up to the target, reusing answers to smaller amounts.",steps:["Create a table dp where dp[0] = 0 and all other entries start as infinity.","For each amount from 1 to the target, check every coin.","If a coin fits, compare the current answer with dp[amount - coin] + 1.","Store the smallest count and remember the last coin used. Reconstruct the chosen coins."],time:"O(target × k)",space:"O(target)",extra:"Dynamic Programming guarantees a minimum-coin answer when a solution exists."},
+ backtracking:{name:"Backtracking",method:"Builds candidate combinations recursively. If a choice cannot improve the best answer, it stops exploring that branch.",steps:["Start with the largest denomination and the full target amount.","Choose a possible count of that coin and reduce the remaining amount.","Recursively process the next denomination.","When the amount reaches 0, save the combination if it uses fewer coins. Stop branches that cannot beat the best answer."],time:"Exponential in the number of denominations in the worst case",space:"O(n + k)",extra:"Backtracking searches systematically and prunes unpromising choices. It can still be expensive for larger inputs."}
+};
+function render(){
+  if(!current) return;
+  const key=active, data=current[key], meta=info[key];
+  const solution=data.solution;
+  const result=solution===null
+    ? '<div class="result"><b>No exact solution found.</b><div class="muted">These denominations cannot make the target amount.</div></div>'
+    : `<div class="result"><b>${solution.length} coin${solution.length===1?"":"s"} needed</b><div class="coins">${solution.length?solution.map(c=>`<span class="coin">${c}</span>`).join(""):'<span class="coin">No coins needed (target is 0)</span>'}</div><div class="note">Check: ${solution.join(" + ") || "0"} = ${current.target}</div></div>`;
+  $("algorithmContent").innerHTML=`
+    <h2>${meta.name}</h2><p>${meta.method}</p>
+    <h3>How it works</h3><ol class="explain">${meta.steps.map(s=>`<li>${s}</li>`).join("")}</ol>
+    <div class="complexity"><span class="tag">Time: ${meta.time}</span><span class="tag">Space: ${meta.space}</span></div>
+    <div class="result-top"><div class="stat"><span>Target amount</span><strong>${current.target}</strong></div><div class="stat"><span>Denominations</span><strong>${current.coins.join(", ")}</strong></div><div class="stat"><span>Coins in answer</span><strong>${solution===null?"—":solution.length}</strong></div><div class="stat"><span>Work indicator</span><strong>${key==="greedy"?data.steps:data.calls??data.states}</strong></div></div>
+    ${result}<p class="note">${meta.extra}</p>`;
+  document.querySelectorAll(".tab").forEach(b=>{b.classList.toggle("active",b.dataset.tab===active);b.setAttribute("aria-selected",b.dataset.tab===active?"true":"false");});
+}
+function solve(){
+  const message=$("message");
+  try{
+    const input=parseInput();
+    current={...input,brute:bruteForce(input.coins,input.target),greedy:greedy(input.coins,input.target),dp:dynamicProgramming(input.coins,input.target),backtracking:backtracking(input.coins,input.target)};
+    message.className="message success";message.textContent="Input is valid. All four algorithms have been run.";
+    render();
+  }catch(error){message.className="message error";message.textContent=error.message;current=null;$("algorithmContent").innerHTML="<p>Correct the input and solve again to view the results.</p>";}
+}
+document.querySelectorAll(".tab").forEach(button=>button.addEventListener("click",()=>{active=button.dataset.tab;render();}));
+$("solveBtn").addEventListener("click",solve);
+$("resetBtn").addEventListener("click",()=>{$("coins").value="1, 5, 10, 25";$("target").value="30";$("message").className="message";$("message").textContent="";active="brute";solve();});
+solve();
+</script>
+</body>
+</html>
